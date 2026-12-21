@@ -48,7 +48,12 @@ exports.getDemandPrediction = async (params) => {
     const response = await aiClient.post('/predict', params);
     return response.data;
   } catch (error) {
-    if (error.code === 'ECONNREFUSED' || error.code === 'ETIMEDOUT') {
+    if (
+      error.code === 'ECONNREFUSED' ||
+      error.code === 'ETIMEDOUT' ||
+      error.code === 'ENOTFOUND' ||
+      error.code === 'EAI_AGAIN'
+    ) {
       throw new Error(
         'AI_SERVICE_UNAVAILABLE: The AI Forecasting service is currently unreachable. Please ensure the Python service is running on port 8000.'
       );

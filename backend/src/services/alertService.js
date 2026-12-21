@@ -3,6 +3,13 @@ const aiService = require('./aiService');
 const { createNotification } = require('./notificationService');
 
 /**
+ * Returns the next calendar month in 1-12 range (safe in December -> January).
+ */
+function getNextCalendarMonth(date = new Date()) {
+  return ((date.getMonth() + 1) % 12) + 1;
+}
+
+/**
  * Computes 30-day and 60-day historical order statistics for a product.
  */
 function getProductOrderStats(orders) {
@@ -168,7 +175,7 @@ async function evaluateAndTriggerStockAlert(productIdOrProduct, io) {
         orders: effectiveOrders,
         lag1Orders: stats.lag1Orders > 0 ? stats.lag1Orders : effectiveOrders,
         rollingMean3: stats.rollingMean3 > 0 ? stats.rollingMean3 : effectiveOrders,
-        month: (new Date().getMonth() % 12) + 2,
+        month: getNextCalendarMonth(),
         productName: product.name
       });
 
@@ -323,6 +330,7 @@ async function scanCatalogForRiskAlerts(options = {}, io) {
 }
 
 module.exports = {
+  getNextCalendarMonth,
   getProductOrderStats,
   evaluateStockRisk,
   evaluateAndTriggerStockAlert,

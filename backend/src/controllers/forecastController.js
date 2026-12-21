@@ -1,6 +1,7 @@
 const prisma = require('../config/prisma');
 const aiService = require('../services/aiService');
 const {
+  getNextCalendarMonth,
   getProductOrderStats,
   evaluateStockRisk,
   scanCatalogForRiskAlerts
@@ -80,7 +81,7 @@ exports.getProductForecast = async (req, res) => {
       orders: effectiveOrders,
       lag1Orders: stats.lag1Orders > 0 ? stats.lag1Orders : effectiveOrders,
       rollingMean3: stats.rollingMean3 > 0 ? stats.rollingMean3 : effectiveOrders,
-      month: (new Date().getMonth() % 12) + 2, // next calendar month
+      month: getNextCalendarMonth(), // next calendar month (1-12)
       productName: product.name
     };
 
@@ -177,7 +178,7 @@ exports.getAllForecasts = async (req, res) => {
           orders: effectiveOrders,
           lag1Orders: stats.lag1Orders > 0 ? stats.lag1Orders : effectiveOrders,
           rollingMean3: stats.rollingMean3 > 0 ? stats.rollingMean3 : effectiveOrders,
-          month: (new Date().getMonth() % 12) + 2,
+          month: getNextCalendarMonth(),
           productName: product.name
         });
 
