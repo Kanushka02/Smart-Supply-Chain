@@ -7,18 +7,19 @@ const {
   deleteNotification,
   deleteAllNotifications,
 } = require('../services/notificationService');
+const prisma = require('../config/prisma');
 
 // GET ALL NOTIFICATIONS
 exports.getAllNotifications = async (req, res) => {
   try {
     const userId = req.user.id;
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 20;
+    const page = parseInt(req.query.page, 10) || 1;
+    const limit = parseInt(req.query.limit, 10) || 20;
     const offset = (page - 1) * limit;
 
     const result = await getNotifications(userId, limit, offset);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: result.notifications,
       pagination: {
@@ -30,7 +31,7 @@ exports.getAllNotifications = async (req, res) => {
     });
   } catch (error) {
     console.error('Error fetching notifications:', error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: 'Failed to fetch notifications',
     });
@@ -45,35 +46,56 @@ exports.getUnreadNotificationsCount = async (req, res) => {
     const count = await getUnreadCount(userId);
     const notifications = await getUnreadNotifications(userId);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       unreadCount: count,
       notifications,
     });
   } catch (error) {
     console.error('Error fetching unread notifications:', error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: 'Failed to fetch unread notifications',
     });
   }
 };
 
-// MARK NOTIFICATION AS READ
+// MARK NOTIFICATION AS READ (Ownership enforced)
 exports.markNotificationAsRead = async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number.parseInt(req.params.id, 10);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid notification ID',
+      });
+    }
 
-    const notification = await markAsRead(parseInt(id));
+    const existing = await prisma.notification.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: 'Notification not found',
+      });
+    }
 
-    res.status(200).json({
+    if (existing.userId !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied',
+      });
+    }
+
+    const notification = await markAsRead(id);
+
+    return res.status(200).json({
       success: true,
       data: notification,
       message: 'Notification marked as read',
     });
   } catch (error) {
     console.error('Error marking notification as read:', error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: 'Failed to mark notification as read',
     });
@@ -87,35 +109,56 @@ exports.markAllNotificationsAsRead = async (req, res) => {
 
     const result = await markAllAsRead(userId);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: result,
       message: 'All notifications marked as read',
     });
   } catch (error) {
     console.error('Error marking all notifications as read:', error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: 'Failed to mark all notifications as read',
     });
   }
 };
 
-// DELETE NOTIFICATION
+// DELETE NOTIFICATION (Ownership enforced)
 exports.deleteNotificationById = async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number.parseInt(req.params.id, 10);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid notification ID',
+      });
+    }
 
-    const notification = await deleteNotification(parseInt(id));
+    const existing = await prisma.notification.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: 'Notification not found',
+      });
+    }
 
-    res.status(200).json({
+    if (existing.userId !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied',
+      });
+    }
+
+    const notification = await deleteNotification(id);
+
+    return res.status(200).json({
       success: true,
       data: notification,
       message: 'Notification deleted',
     });
   } catch (error) {
     console.error('Error deleting notification:', error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: 'Failed to delete notification',
     });
@@ -129,14 +172,14 @@ exports.deleteAllNotificationsForUser = async (req, res) => {
 
     const result = await deleteAllNotifications(userId);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: result,
       message: 'All notifications deleted',
     });
   } catch (error) {
     console.error('Error deleting all notifications:', error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: 'Failed to delete all notifications',
     });
