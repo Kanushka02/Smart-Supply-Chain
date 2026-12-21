@@ -252,11 +252,11 @@ With Docker Desktop installed and running, you can boot the entire multi-service
 docker compose up --build
 ```
 
-* **Frontend Portal:** `http://localhost:8080`
+* **Frontend Portal:** `http://localhost:5173`
 * **Node.js REST API:** `http://localhost:5000`
 * **Node.js Interactive Swagger Docs:** `http://localhost:5000/api-docs`
-* **Python FastAPI Microservice:** `http://localhost:8000`
-* **FastAPI Interactive Docs:** `http://localhost:8000/docs`
+* **Python FastAPI Microservice:** `http://localhost:8600`
+* **FastAPI Interactive Docs:** `http://localhost:8600/docs`
 
 ---
 

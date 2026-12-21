@@ -14,8 +14,8 @@ COPY package*.json ./
 COPY prisma.config.ts ./
 COPY prisma ./prisma/
 
-# Install dependencies
-RUN npm install
+# Install production dependencies + Prisma CLI (low socket concurrency prevents WSL2 stalls)
+RUN npm ci --omit=dev --no-audit --no-fund --maxsockets=3 && npm install --no-save --no-audit --no-fund --maxsockets=3 prisma@7.8.0
 
 # Generate Prisma Client for Alpine Linux
 RUN npx prisma generate
