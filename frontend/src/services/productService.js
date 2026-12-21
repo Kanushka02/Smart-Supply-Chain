@@ -16,8 +16,8 @@ const toProductFormData = (data) => {
   return formData;
 };
 
-export const getProducts = () =>
-  API.get('/products');
+export const getProducts = (params = { limit: 100 }) =>
+  API.get('/products', { params });
 
 export const createProduct = (
   data

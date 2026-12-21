@@ -145,15 +145,17 @@ function ProductTable({ products = [], onEdit, onDelete }) {
                         <FaEdit />
                       </button>
 
-                      <button
-                        type="button"
-                        aria-label={`Delete ${product.name}`}
-                        onClick={() => onDelete(product)}
-                        className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                        title="Delete product"
-                      >
-                        <FaTrash />
-                      </button>
+                      {onDelete && (
+                        <button
+                          type="button"
+                          aria-label={`Delete ${product.name}`}
+                          onClick={() => onDelete(product)}
+                          className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                          title="Delete product"
+                        >
+                          <FaTrash />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import LoadingState from '../../components/common/LoadingState';
-import ConfirmDialog from '../../components/common/ConfirmDialog';
 import SearchFilterBar from '../../components/common/SearchFilterBar';
 import StatCard from '../../components/dashboard/StatCard';
 import ProductTable from '../../components/product/ProductTable';
@@ -14,8 +13,7 @@ import ProductModal from '../../components/product/ProductModal';
 import {
   getProducts,
   createProduct,
-  updateProduct,
-  deleteProduct
+  updateProduct
 } from '../../services/productService';
 import { useAuth } from '../../context/useAuth';
 import { useSocket } from '../../context/SocketContext';
@@ -36,7 +34,6 @@ function SupplierProducts() {
   const [stockFilter, setStockFilter] = useState('ALL');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [deletingProduct, setDeletingProduct] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const fetchProducts = useCallback(async () => {
@@ -93,20 +90,8 @@ function SupplierProducts() {
       fetchProducts();
     } catch (error) {
       console.error('Save product error:', error);
-      toast.error(error.response?.data?.message || 'Failed to save product');
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!deletingProduct) return;
-    try {
-      await deleteProduct(deletingProduct.id);
-      toast.success('Product deleted successfully');
-      setDeletingProduct(null);
-      fetchProducts();
-    } catch (error) {
-      console.error('Delete product error:', error);
-      toast.error(error.response?.data?.message || 'Failed to delete product');
+      const zodMessage = error.response?.data?.errors?.[0]?.message;
+      toast.error(zodMessage || error.response?.data?.message || 'Failed to save product');
     }
   };
 
@@ -199,7 +184,6 @@ function SupplierProducts() {
           setEditingProduct(prod);
           setIsModalOpen(true);
         }}
-        onDelete={(prod) => setDeletingProduct(prod)}
       />
 
       <ProductModal
@@ -211,18 +195,6 @@ function SupplierProducts() {
         }}
         onSave={handleCreateOrUpdate}
         editingProduct={editingProduct}
-      />
-
-      <ConfirmDialog
-        isOpen={Boolean(deletingProduct)}
-        title="Delete Product"
-        message={
-          deletingProduct
-            ? `Are you sure you want to delete "${deletingProduct.name}"? This action cannot be undone.`
-            : ''
-        }
-        onConfirm={handleDelete}
-        onCancel={() => setDeletingProduct(null)}
       />
     </DashboardLayout>
   );

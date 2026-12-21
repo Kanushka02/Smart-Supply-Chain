@@ -33,7 +33,7 @@ function Dashboard() {
   const fetchData = useCallback(async () => {
     try {
       const [productsRes, usersRes, ordersRes] = await Promise.all([
-        API.get('/products'),
+        API.get('/products?limit=100'),
         API.get('/users'),
         API.get('/orders')
       ]);

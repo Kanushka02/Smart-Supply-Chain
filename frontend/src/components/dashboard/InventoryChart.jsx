@@ -42,8 +42,8 @@ function InventoryChart({ products = [] }) {
           </p>
         </div>
       ) : (
-        <div className="flex-1 min-h-0">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="h-[256px] w-full min-w-0">
+          <ResponsiveContainer width="100%" height={256} minWidth={0}>
             <BarChart
               data={chartData}
               margin={{ top: 8, right: 12, left: -12, bottom: 4 }}

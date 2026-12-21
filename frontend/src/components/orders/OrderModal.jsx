@@ -11,7 +11,7 @@ function OrderModal({ isOpen, onClose, onSave, userId }) {
   });
 
   useEffect(() => {
-    API.get('/products')
+    API.get('/products?limit=100')
       .then((res) => {
         setProducts(
           Array.isArray(res.data)
@@ -81,9 +81,16 @@ function OrderModal({ isOpen, onClose, onSave, userId }) {
             >
               <option value="">Choose a catalog item...</option>
               {products.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.name} ({product.stock} in stock ·{' '}
-                  {formatCurrency(product.price)})
+                <option
+                  key={product.id}
+                  value={product.id}
+                  disabled={product.stock <= 0}
+                >
+                  {product.name} (
+                  {product.stock <= 0
+                    ? 'Out of stock'
+                    : `${product.stock} in stock`}{' '}
+                  · {formatCurrency(product.price)})
                 </option>
               ))}
             </select>
@@ -96,6 +103,7 @@ function OrderModal({ isOpen, onClose, onSave, userId }) {
             <input
               type="number"
               min="1"
+              max={selectedProduct ? Math.max(1, selectedProduct.stock) : undefined}
               placeholder="Enter units to order"
               value={formData.quantity}
               onChange={(e) =>

@@ -83,7 +83,8 @@ function Products() {
       setEditingProduct(null);
     } catch (error) {
       console.error(error);
-      toast.error(error.response?.data?.message || 'Failed to save product');
+      const zodMessage = error.response?.data?.errors?.[0]?.message;
+      toast.error(zodMessage || error.response?.data?.message || 'Failed to save product');
     }
   };
 

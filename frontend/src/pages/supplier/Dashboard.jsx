@@ -36,7 +36,7 @@ function SupplierDashboard() {
   const fetchData = useCallback(async () => {
     try {
       const [productsRes, ordersRes, forecastRes] = await Promise.all([
-        API.get('/products'),
+        API.get('/products?limit=100'),
         API.get('/orders'),
         API.get('/forecast').catch(() => null)
       ]);
