@@ -2,6 +2,10 @@ const redis = require('../config/redis');
 
 const cache = async (req, res, next) => {
   try {
+    if (redis.isReady === false) {
+      return next();
+    }
+
     const key = req.originalUrl;
     const cachedData = await redis.get(key);
 
