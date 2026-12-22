@@ -18,6 +18,7 @@ import AdminDashboard from './pages/admin/Dashboard';
 import AdminProducts from './pages/admin/Products';
 import AdminOrders from './pages/admin/Orders';
 import AdminUsers from './pages/admin/Users';
+import AdminAuditLogs from './pages/admin/AuditLogs';
 
 // SUPPLIER
 import SupplierDashboard from './pages/supplier/Dashboard';
@@ -90,6 +91,14 @@ function App() {
           element={
             <ProtectedRoute role="ADMIN">
               <ForecastDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/audit-logs"
+          element={
+            <ProtectedRoute role="ADMIN">
+              <AdminAuditLogs />
             </ProtectedRoute>
           }
         />

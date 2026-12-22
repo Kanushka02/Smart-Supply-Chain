@@ -6,7 +6,8 @@ import {
   FaUsers,
   FaTimes,
   FaBrain,
-  FaBell
+  FaBell,
+  FaHistory
 } from 'react-icons/fa';
 
 import { useAuth } from '../../context/useAuth';
@@ -20,6 +21,7 @@ function Sidebar({ onClose }) {
     { name: 'Orders', path: '/admin/orders', icon: <FaShoppingCart /> },
     { name: 'Users', path: '/admin/users', icon: <FaUsers /> },
     { name: 'AI Forecast', path: '/admin/forecast', icon: <FaBrain /> },
+    { name: 'Audit Logs', path: '/admin/audit-logs', icon: <FaHistory /> },
     { name: 'Notifications', path: '/notifications', icon: <FaBell /> }
   ];
 

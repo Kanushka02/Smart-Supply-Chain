@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
   FaBrain,
@@ -26,8 +26,10 @@ import {
   triggerRiskAlertScan
 } from '../services/forecastService';
 import { getProducts } from '../services/productService';
+import { useAuth } from '../context/useAuth';
 
 export default function ForecastDashboard() {
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [aiHealth, setAiHealth] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -39,44 +41,9 @@ export default function ForecastDashboard() {
   const [selectedProductId, setSelectedProductId] = useState('');
   const [selectedForecast, setSelectedForecast] = useState(null);
   const [forecastLoading, setForecastLoading] = useState(false);
+  const hasAutoSelectedRef = useRef(false);
 
-  // Fetch initial dashboard data & AI microservice status
-  const loadDashboardData = async () => {
-    setLoading(true);
-    try {
-      // 1. Health check
-      try {
-        const healthRes = await getAiServiceStatus();
-        setAiHealth(healthRes.data?.data || healthRes.data);
-      } catch (healthErr) {
-        setAiHealth({ status: 'offline', model_loaded: false });
-      }
-
-      // 2. Products list for selector
-      const productsRes = await getProducts();
-      const productList = productsRes?.data?.data || productsRes?.data || [];
-      setProducts(productList);
-
-      // 3. Batch forecasts
-      const batchRes = await getBatchForecast();
-      const batchData = batchRes?.data?.data || batchRes?.data || {};
-      setSummary(batchData.summary || null);
-      setForecasts(batchData.forecasts || []);
-
-      // Auto-select first product if available
-      if (productList.length > 0 && !selectedProductId) {
-        setSelectedProductId(productList[0].id.toString());
-        await fetchSingleForecast(productList[0].id);
-      }
-    } catch (error) {
-      console.error('Failed to load forecast dashboard:', error);
-      toast.error('Unable to load demand forecasts');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchSingleForecast = async (productId) => {
+  const fetchSingleForecast = useCallback(async (productId) => {
     if (!productId) return;
     setForecastLoading(true);
     try {
@@ -93,7 +60,47 @@ export default function ForecastDashboard() {
     } finally {
       setForecastLoading(false);
     }
-  };
+  }, []);
+
+  // Fetch initial dashboard data & AI microservice status
+  const loadDashboardData = useCallback(async () => {
+    try {
+      // 1. Health check
+      try {
+        const healthRes = await getAiServiceStatus();
+        setAiHealth(healthRes.data?.data || healthRes.data);
+      } catch {
+        setAiHealth({ status: 'offline', model_loaded: false });
+      }
+
+      // 2. Products list for selector (scoped for Suppliers)
+      const productsRes = await getProducts();
+      const rawProducts = productsRes?.data?.data || productsRes?.data || [];
+      const productList =
+        user?.role === 'SUPPLIER'
+          ? rawProducts.filter((p) => !p.supplierId || p.supplierId === user?.id)
+          : rawProducts;
+      setProducts(productList);
+
+      // 3. Batch forecasts
+      const batchRes = await getBatchForecast();
+      const batchData = batchRes?.data?.data || batchRes?.data || {};
+      setSummary(batchData.summary || null);
+      setForecasts(batchData.forecasts || []);
+
+      // Auto-select first product if available
+      if (productList.length > 0 && !hasAutoSelectedRef.current) {
+        hasAutoSelectedRef.current = true;
+        setSelectedProductId(productList[0].id.toString());
+        await fetchSingleForecast(productList[0].id);
+      }
+    } catch (error) {
+      console.error('Failed to load forecast dashboard:', error);
+      toast.error('Unable to load demand forecasts');
+    } finally {
+      setLoading(false);
+    }
+  }, [user, fetchSingleForecast]);
 
   const handleRunRiskAudit = async () => {
     setAuditScanning(true);
@@ -119,8 +126,11 @@ export default function ForecastDashboard() {
   };
 
   useEffect(() => {
-    loadDashboardData();
-  }, []);
+    const load = async () => {
+      await loadDashboardData();
+    };
+    void load();
+  }, [loadDashboardData]);
 
   const handleProductSelect = (e) => {
     const id = e.target.value;
@@ -189,7 +199,10 @@ export default function ForecastDashboard() {
           </button>
 
           <button
-            onClick={loadDashboardData}
+            onClick={() => {
+              setLoading(true);
+              loadDashboardData();
+            }}
             title="Refresh Forecasts"
             className="p-2.5 rounded-xl bg-white border border-slate-200 text-gray-600 hover:text-secondary hover:border-slate-300 shadow-sm transition"
           >

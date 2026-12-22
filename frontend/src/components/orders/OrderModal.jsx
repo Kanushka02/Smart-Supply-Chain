@@ -11,6 +11,7 @@ function OrderModal({ isOpen, onClose, onSave, userId }) {
   });
 
   useEffect(() => {
+    if (!isOpen) return;
     API.get('/products?limit=100')
       .then((res) => {
         setProducts(
@@ -25,7 +26,12 @@ function OrderModal({ isOpen, onClose, onSave, userId }) {
         console.error('Failed to fetch products:', err);
         setProducts([]);
       });
-  }, []);
+  }, [isOpen]);
+
+  const handleClose = () => {
+    setFormData({ productId: '', quantity: '' });
+    onClose();
+  };
 
   const selectedProduct = products.find(
     (p) => String(p.id) === String(formData.productId)
@@ -40,7 +46,7 @@ function OrderModal({ isOpen, onClose, onSave, userId }) {
       productId: Number(formData.productId),
       quantity: Number(formData.quantity)
     });
-    onClose();
+    handleClose();
   };
 
   if (!isOpen) return null;
@@ -58,7 +64,7 @@ function OrderModal({ isOpen, onClose, onSave, userId }) {
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close modal"
             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
           >
@@ -133,7 +139,7 @@ function OrderModal({ isOpen, onClose, onSave, userId }) {
           <div className="flex justify-end gap-2.5 pt-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
             >
               Cancel

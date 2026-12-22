@@ -11,6 +11,7 @@ const PAGE_TITLES = {
   '/admin/orders': 'Order Fulfillment',
   '/admin/users': 'User Administration',
   '/admin/forecast': 'AI Demand Forecasting',
+  '/admin/audit-logs': 'Compliance Audit Logs',
   '/supplier': 'Supplier Overview',
   '/supplier/products': 'My Product Catalog',
   '/supplier/orders': 'Purchase Orders',
