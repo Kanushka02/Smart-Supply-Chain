@@ -9,12 +9,12 @@ const app = express();
 const authRoutes = require('./routes/authRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const testRoutes = require('./routes/testRoutes');
-const dbTestRoutes = require('./routes/dbTestRoutes');
 const userRoutes = require('./routes/userRoutes');
 const productRoutes = require('./routes/productRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const forecastRoutes = require('./routes/forecastRoutes');
+const auditRoutes = require('./routes/auditRoutes');
 const swaggerSpec = require('./config/swagger');
 
 // Middleware
@@ -26,7 +26,7 @@ app.use(helmet({
 app.use(morgan('dev'));
 app.use(rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 600,
   message: 'Too many requests'
 }));
 
@@ -35,8 +35,6 @@ app.get('/api-docs.json', (req, res) => {
   res.setHeader('Content-Type', 'application/json');
   res.send(swaggerSpec);
 });
-
-app.use('/api', dbTestRoutes);
 
 // Use test routes
 app.use('/api', testRoutes);
@@ -51,6 +49,7 @@ app.use('/api', productRoutes);
 app.use('/api', orderRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api', forecastRoutes);
+app.use('/api', auditRoutes);
 
 app.use(errorHandler);
 

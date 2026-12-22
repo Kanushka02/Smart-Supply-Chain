@@ -20,7 +20,8 @@ const swaggerDefinition = {
     { name: 'Orders', description: 'Supplier order workflows' },
     { name: 'Users', description: 'Admin user management' },
     { name: 'Notifications', description: 'Real-time notification records' },
-    { name: 'Forecast', description: 'AI demand forecasting and stock risk optimization' }
+    { name: 'Forecast', description: 'AI demand forecasting and stock risk optimization' },
+    { name: 'Audit', description: 'Admin audit trail and compliance logs' }
   ],
   components: {
     securitySchemes: {
@@ -618,6 +619,35 @@ const swaggerDefinition = {
           403: { description: 'Forbidden' },
           404: { description: 'Product not found' },
           503: { description: 'AI service offline' }
+        }
+      }
+    },
+    '/audit-logs': {
+      get: {
+        tags: ['Audit'],
+        summary: 'List recent admin audit logs for compliance monitoring',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'entity',
+            in: 'query',
+            schema: { type: 'string', example: 'ORDER' }
+          },
+          {
+            name: 'action',
+            in: 'query',
+            schema: { type: 'string', example: 'CREATE' }
+          },
+          {
+            name: 'limit',
+            in: 'query',
+            schema: { type: 'integer', default: 100 }
+          }
+        ],
+        responses: {
+          200: { description: 'Audit logs returned' },
+          401: { description: 'Unauthorized' },
+          403: { description: 'Admin role required' }
         }
       }
     }
