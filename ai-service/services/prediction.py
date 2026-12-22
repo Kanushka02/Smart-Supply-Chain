@@ -85,8 +85,12 @@ class DemandForecaster:
             next_month = (datetime.date.today().month % 12) + 1
             month = next_month
 
+        # Clamp price to trained domain support [373.92, 1354.35] to prevent
+        # negative linear extrapolation on higher-currency or high-ticket B2B SKUs.
+        bounded_price = float(np.clip(float(price), 373.92, 1354.35))
+
         features_dict = {
-            "Price": float(price),
+            "Price": bounded_price,
             "Stock": int(stock),
             "Orders": int(orders),
             "Lag1Orders": float(lag1_orders),
